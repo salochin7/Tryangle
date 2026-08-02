@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tryangle — a five-minute stability trial.">
+  <title>Tryangle</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="site-shell state-idle">
+    <header class="masthead">
+      <a class="wordmark" href="./" aria-label="Tryangle home">TRYANGLE</a>
+      <button class="rules-link" id="rules-button">RULES <span>↗</span></button>
+    </header>
+
+    <section class="control-panel" aria-label="Trial controls">
+      <div class="eyebrow"><i></i> THE STABILITY TRIAL <span>001</span></div>
+      <h1>Keep the triangle<br>stable for <strong>05:00</strong></h1>
+      <div class="timer-block" aria-live="polite">
+        <div class="measure-line"><span>+</span></div>
+        <div class="timer" id="timer">05:00</div>
+        <div class="measure-line"><span>✦</span></div>
+      </div>
+      <button class="primary" id="action-button">Begin Trial</button>
+      <p class="instruction" id="instruction">You have the ability to remove one anchor per attempt.</p>
+    </section>
+
+    <section class="diagram-panel" aria-label="The stability triangle">
+      <div class="orbit orbit-a"></div>
+      <div class="orbit orbit-b"></div>
+      <span class="star s1">✦</span>
+      <span class="star s2">+</span>
+      <span class="star s3">✦</span>
+
+      <div class="triangle" id="triangle">
+        <svg viewBox="0 0 800 620" role="img" aria-label="A triangle with Variety, Duration, and Limitation at its corners">
+          <path class="edge edge-left" d="M400 78 L112 542"></path>
+          <path class="edge edge-right" d="M400 78 L688 542"></path>
+          <path class="edge edge-bottom" d="M112 542 L688 542"></path>
+        </svg>
+
+        <button class="anchor anchor-top" data-anchor="Variety" disabled aria-label="Remove Variety">
+          <span class="anchor-label">Variety</span>
+          <span class="node"><i></i></span>
+          <span class="remove-hint">REMOVE</span>
+        </button>
+
+        <button class="anchor anchor-left" data-anchor="Duration" disabled aria-label="Remove Duration">
+          <span class="anchor-label">Duration</span>
+          <span class="node"><i></i></span>
+          <span class="remove-hint">REMOVE</span>
+        </button>
+
+        <button class="anchor anchor-right" data-anchor="Limitation" disabled aria-label="Remove Limitation">
+          <span class="anchor-label">Limitation</span>
+          <span class="node"><i></i></span>
+          <span class="remove-hint">REMOVE</span>
+        </button>
+      </div>
+
+      <div class="status">
+        <span class="status-dot"></span>
+        <span id="status">AWAITING TRIAL</span>
+      </div>
+    </section>
+
+    <footer>
+      <span>VARIETY</span>
+      <span>DURATION</span>
+      <span>LIMITATION</span>
+      <em>© 2026</em>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="rules-modal" role="presentation" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <button class="close" id="close-rules" aria-label="Close rules">×</button>
+      <p class="eyebrow">TRIAL PRINCIPLES</p>
+      <h2 id="rules-title">Three anchors.<br>One stable form.</h2>
+
+      <ol>
+        <li>
+          <b>Variety</b>
+          <span>preserves difference between the points.</span>
+        </li>
+        <li>
+          <b>Duration</b>
+          <span>gives the trial a beginning and an end.</span>
+        </li>
+        <li>
+          <b>Limitation</b>
+          <span>defines the boundary of play.</span>
+        </li>
+      </ol>
+
+      <p>Keep all three anchors intact for five minutes to win. Removing any anchor ends the trial immediately.</p>
+      <button class="primary" id="understood">Understood</button>
+    </section>
+  </div>
+
+  <div
+  class="modal-backdrop"
+  id="time-extension-modal"
+  role="presentation"
+  hidden
+>
+  <section
+    class="modal time-extension-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="time-extension-title"
+    aria-describedby="time-extension-copy"
+  >
+    <p class="eyebrow">DURATION CHECK</p>
+    <h2 id="time-extension-title">One minute remains.</h2>
+
+    <p id="time-extension-copy">
+      You may extend this trial once, by up to 55 minutes.
+      Enter the exact amount you need.
+    </p>
+
+    <div class="time-inputs" aria-label="Extension duration">
+      <label>
+        <span>MINUTES</span>
+        <input
+          id="extension-minutes"
+          type="number"
+          min="0"
+          max="55"
+          step="1"
+          value="01"
+          inputmode="numeric"
+          autocomplete="off"
+        >
+      </label>
+
+      <span class="time-separator" aria-hidden="true">:</span>
+
+      <label>
+        <span>SECONDS</span>
+        <input
+          id="extension-seconds"
+          type="number"
+          min="0"
+          max="59"
+          step="1"
+          value="00"
+          inputmode="numeric"
+          autocomplete="off"
+        >
+      </label>
+    </div>
+
+    <p
+      class="extension-error"
+      id="extension-error"
+      role="alert"
+      hidden
+    ></p>
+
+    <div class="modal-actions">
+      <button class="secondary" id="decline-extension">
+        Continue
+      </button>
+
+      <button class="primary" id="accept-extension">
+        Add Time
+      </button>
+    </div>
+  </section>
+</div>
+
+  <script src="game.js?v=20260801-3"></script>
+</body>
+</html>
