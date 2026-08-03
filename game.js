@@ -371,12 +371,14 @@ acceptExtensionButton?.addEventListener(
       return;
     }
 
-    remaining += extensionSeconds;
-
-    timerElement.textContent =
-      formatTime(remaining);
-
+    stopTimer();
     closeTimeExtension();
+    setState("lost", "Duration");
+
+    instruction.innerHTML =
+      "<b>Duration was extended.</b><br>" +
+      "Changing the trial's fixed duration " +
+      "removed its original boundary.";
   }
 );
 
