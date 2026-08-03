@@ -556,6 +556,95 @@ h1 strong {
   margin-right: 8px;
 }
 
+.event-alert {
+  position: absolute;
+  left: 50%;
+  top: 28px;
+  width: min(430px, calc(100% - 44px));
+  transform: translateX(-50%);
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 18px;
+  padding: 16px 18px;
+  border: 1px solid #d34038;
+  background: rgba(244, 241, 233, 0.96);
+  box-shadow: 8px 8px 0 rgba(211, 64, 56, 0.13);
+}
+
+.event-code {
+  grid-column: 1 / -1;
+  color: #d34038;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+
+.event-alert strong {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.event-alert > span:not(.event-code):not(.event-time) {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.event-time {
+  grid-column: 2;
+  grid-row: 2 / 4;
+  align-self: center;
+  color: #d34038;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-active .status-dot {
+  background: #d34038;
+  animation: event-blink 0.55s steps(2, end) infinite;
+}
+
+.event-energy .triangle {
+  animation: energy-instability 0.16s steps(2, end) infinite;
+  filter: drop-shadow(5px 0 rgba(24, 89, 255, 0.35)) drop-shadow(-5px 0 rgba(211, 64, 56, 0.28));
+}
+
+.event-gravity .triangle {
+  animation: gravity-instability 1.2s ease-in-out infinite;
+}
+
+.event-resonance .triangle {
+  animation: resonance-instability 0.7s ease-in-out infinite;
+}
+
+.event-drift .triangle {
+  animation: drift-instability 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes event-blink {
+  50% { opacity: 0.2; }
+}
+
+@keyframes energy-instability {
+  0% { transform: translate(-3px, 1px); }
+  50% { transform: translate(3px, -1px); }
+  100% { transform: translate(-1px, -2px); }
+}
+
+@keyframes gravity-instability {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(16px) scaleY(0.96); }
+}
+
+@keyframes resonance-instability {
+  0%, 100% { transform: rotate(-0.7deg) scale(1); }
+  50% { transform: rotate(0.7deg) scale(1.015); }
+}
+
+@keyframes drift-instability {
+  from { transform: translate(-14px, -8px) rotate(-1deg); }
+  to { transform: translate(14px, 8px) rotate(1deg); }
+}
+
 .state-running .status-dot,
 .state-won .status-dot {
   background: var(--blue);

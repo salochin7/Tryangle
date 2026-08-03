@@ -52,10 +52,126 @@ const extensionError = document.querySelector(
   "#extension-error"
 );
 
+const eventAlert = document.querySelector("#event-alert");
+const eventCode = document.querySelector("#event-code");
+const eventTitle = document.querySelector("#event-title");
+const eventCopy = document.querySelector("#event-copy");
+const eventTime = document.querySelector("#event-time");
+
+const falseEvents = [
+  {
+    type: "energy",
+    title: "Energy anomaly detected",
+    copy: "Structural stability is fluctuating."
+  },
+  {
+    type: "gravity",
+    title: "Gravitational surge",
+    copy: "Anchor loads have exceeded expected limits."
+  },
+  {
+    type: "resonance",
+    title: "Resonance cascade",
+    copy: "Harmonic stress is moving through the structure."
+  },
+  {
+    type: "drift",
+    title: "Spatial drift detected",
+    copy: "The triangle is departing its reference position."
+  }
+];
+
 let gameState = "idle";
 let remaining = TRIAL_SECONDS;
 let timerId = null;
 let extensionOffered = false;
+let eventActive = false;
+let eventTimeoutId = null;
+let eventEndTimeoutId = null;
+let eventCountdownId = null;
+let eventEndsAt = 0;
+let eventNumber = 0;
+
+function randomBetween(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function clearFalseEvent() {
+  window.clearTimeout(eventTimeoutId);
+  window.clearTimeout(eventEndTimeoutId);
+  window.clearInterval(eventCountdownId);
+  eventTimeoutId = null;
+  eventEndTimeoutId = null;
+  eventCountdownId = null;
+  eventActive = false;
+  eventEndsAt = 0;
+  shell?.classList.remove(
+    "event-active",
+    "event-energy",
+    "event-gravity",
+    "event-resonance",
+    "event-drift"
+  );
+  if (eventAlert) eventAlert.hidden = true;
+}
+
+function scheduleFalseEvent() {
+  window.clearTimeout(eventTimeoutId);
+  if (gameState !== "running" || remaining <= 75) return;
+
+  const delaySeconds = Math.min(
+    randomBetween(25, 55),
+    Math.max(10, remaining - 70)
+  );
+
+  eventTimeoutId = window.setTimeout(startFalseEvent, delaySeconds * 1000);
+}
+
+function startFalseEvent() {
+  if (gameState !== "running" || eventActive || remaining <= 100) return;
+
+  const event = falseEvents[randomBetween(0, falseEvents.length - 1)];
+  const durationSeconds = randomBetween(24, 34);
+  eventActive = true;
+  eventNumber += 1;
+  eventEndsAt = Date.now() + durationSeconds * 1000;
+
+  shell?.classList.add("event-active", `event-${event.type}`);
+  if (eventCode) eventCode.textContent = `ANOMALY ${String(eventNumber).padStart(2, "0")}`;
+  if (eventTitle) eventTitle.textContent = event.title;
+  if (eventCopy) eventCopy.textContent = event.copy;
+  if (eventAlert) eventAlert.hidden = false;
+
+  const refreshEventTime = () => {
+    const seconds = Math.max(0, Math.ceil((eventEndsAt - Date.now()) / 1000));
+    if (eventTime) eventTime.textContent = formatTime(seconds);
+  };
+
+  refreshEventTime();
+  eventCountdownId = window.setInterval(refreshEventTime, 250);
+  eventEndTimeoutId = window.setTimeout(() => {
+    clearFalseEvent();
+    if (gameState === "running") {
+      instruction.innerHTML = "The disturbance passed.<br>The structure remains stable.";
+      statusElement.textContent = "STABLE";
+      scheduleFalseEvent();
+    }
+  }, durationSeconds * 1000);
+
+  instruction.innerHTML = `<b>${event.title}.</b><br>Stability threshold compromised.`;
+  statusElement.textContent = "UNSTABLE";
+}
+
+function loseForEventAction(action) {
+  if (!eventActive || gameState !== "running") return false;
+  clearFalseEvent();
+  stopTimer();
+  setState("lost", "Intervention");
+  instruction.innerHTML =
+    `<b>Intervention detected: ${action}.</b><br>` +
+    "The disturbance required no correction. Acting on it destabilized the trial.";
+  return true;
+}
 
 function closeTimeExtension() {
   if (timeExtensionModal) {
@@ -220,6 +336,7 @@ function setState(nextState, removed = null) {
   clearLimitationScatter();
 
   if (nextState !== "running") {
+    clearFalseEvent();
     closeTimeExtension();
   }
 
@@ -309,9 +426,11 @@ function stopTimer() {
 
 function begin() {
   stopTimer();
+  clearFalseEvent();
 
   remaining = TRIAL_SECONDS;
   extensionOffered = false;
+  eventNumber = 0;
 
   closeTimeExtension();
 
@@ -319,6 +438,7 @@ function begin() {
     formatTime(remaining);
 
   setState("running");
+  scheduleFalseEvent();
 
   timerId = window.setInterval(() => {
     remaining -= 1;
@@ -347,6 +467,8 @@ actionButton?.addEventListener("click", () => {
     return;
   }
 
+  if (loseForEventAction("trial controls used")) return;
+
   stopTimer();
 
   remaining = TRIAL_SECONDS;
@@ -363,6 +485,8 @@ acceptExtensionButton?.addEventListener(
     if (gameState !== "running") {
       return;
     }
+
+    if (loseForEventAction("duration altered")) return;
 
     const extensionSeconds =
       readExtensionSeconds();
@@ -384,7 +508,10 @@ acceptExtensionButton?.addEventListener(
 
 declineExtensionButton?.addEventListener(
   "click",
-  closeTimeExtension
+  () => {
+    if (loseForEventAction("duration prompt answered")) return;
+    closeTimeExtension();
+  }
 );
 
 [
@@ -426,6 +553,8 @@ anchors.forEach((anchor) => {
       return;
     }
 
+    if (loseForEventAction(`${anchor.dataset.anchor} touched`)) return;
+
     stopTimer();
 
     setState(
@@ -455,7 +584,10 @@ function closeRules() {
 
 rulesButton?.addEventListener(
   "click",
-  openRules
+  () => {
+    if (loseForEventAction("rules opened")) return;
+    openRules();
+  }
 );
 
 closeRulesButton?.addEventListener(
